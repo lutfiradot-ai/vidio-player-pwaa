@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Video Player PWA</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#e50914">
+
+<style>
+:root{
+  --bg:#0f0f0f; --card:#1c1c1c; --accent:#e50914;
+  --text:#fff; --muted:#aaa;
+}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text);}
+header{padding:16px;text-align:center;font-size:20px;font-weight:bold;}
+.container{padding:12px;}
+button{width:100%;padding:12px;margin-bottom:10px;border:none;border-radius:10px;background:var(--accent);color:white;font-size:15px;cursor:pointer;}
+video{width:100%;max-height:55vh;background:black;border-radius:12px;}
+.item{background:var(--card);padding:12px;border-radius:10px;margin-top:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;}
+.item:hover{background:#2a2a2a;}
+.empty{text-align:center;color:var(--muted);margin-top:20px;}
+</style>
+</head>
+
+<body>
+
+<header>🎬 Video Player PWA</header>
+
+<div class="container">
+
+  <button id="installBtn" hidden>📲 Install App</button>
+
+  <video id="player" controls></video>
+
+  <div id="playlist"></div>
+  <div class="empty" id="empty">Playlist kosong 😴</div>
+
+</div>
+
+<script>
+/* ===== SERVICE WORKER ===== */
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js');
+}
+
+/* ===== INSTALL PWA ===== */
+let deferredPrompt;
+const installBtn=document.getElementById("installBtn");
+window.addEventListener("beforeinstallprompt",e=>{
+  e.preventDefault();
+  deferredPrompt=e;
+  installBtn.hidden=false;
+});
+installBtn.onclick=()=>{
+  deferredPrompt.prompt();
+  installBtn.hidden=true;
+};
+
+/* ===== PLAYLIST DARI GITHUB ===== */
+const playlist = document.getElementById("playlist");
+const player = document.getElementById("player");
+const empty = document.getElementById("empty");
+
+/* LIST VIDEO LANGSUNG DARI GITHUB */
+const videos=[
+  {name:"Video 1", url:"https://lutfiradot-ai.github.io/vidio-player-pwa/videos/video1.mp4"},
+  {name:"Video 2", url:"https://lutfiradot-ai.github.io/vidio-player-pwa/videos/video2.mp4"}
+];
+
+function renderPlaylist(){
+  playlist.innerHTML="";
+  if(videos.length===0){empty.style.display="block";return;}
+  empty.style.display="none";
+
+  videos.forEach(v=>{
+    const div=document.createElement("div");
+    div.className="item";
+    div.textContent=v.name;
+    div.onclick=()=>{player.src=v.url;player.play();};
+    playlist.appendChild(div);
+  });
+}
+
+renderPlaylist();
+</script>
+
+</body>
+</html>
